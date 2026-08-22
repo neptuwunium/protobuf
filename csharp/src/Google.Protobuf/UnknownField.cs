@@ -267,6 +267,9 @@ namespace Google.Protobuf
             return this;
         }
 
+        /// <summary>
+        /// Adds a group value.
+        /// </summary>
         public UnknownField AddGroup(UnknownFieldSet value)
         {
             groupList = Add(groupList, value);
