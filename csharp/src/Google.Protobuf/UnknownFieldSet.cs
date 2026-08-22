@@ -31,6 +31,11 @@ namespace Google.Protobuf
         private readonly IDictionary<int, UnknownField> fields = new Dictionary<int, UnknownField>();
 
         /// <summary>
+        ///     Unknown fields in this set.
+        /// </summary>
+        public IReadOnlyDictionary<int, UnknownField> Fields => (IReadOnlyDictionary<int, UnknownField>) fields;
+
+        /// <summary>
         /// Creates a new UnknownFieldSet.
         /// </summary>
         internal UnknownFieldSet()
@@ -40,7 +45,7 @@ namespace Google.Protobuf
         /// <summary>
         /// Checks whether or not the given field number is present in the set.
         /// </summary>
-        internal bool HasField(int field)
+        public bool HasField(int field)
         {
             return fields.ContainsKey(field);
         }
@@ -161,7 +166,7 @@ namespace Google.Protobuf
         /// Adds a field to the set. If a field with the same number already exists, it
         /// is replaced.
         /// </summary>
-        internal UnknownFieldSet AddOrReplaceField(int number, UnknownField field)
+        public UnknownFieldSet AddOrReplaceField(int number, UnknownField field)
         {
             if (number == 0)
             {
@@ -170,7 +175,7 @@ namespace Google.Protobuf
             fields[number] = field;
             return this;
         }
-        
+
         /// <summary>
         /// Parse a single field from <paramref name="ctx"/> and merge it
         /// into this set.

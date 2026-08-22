@@ -7,6 +7,7 @@
 // https://developers.google.com/open-source/licenses/bsd
 #endregion
 
+#nullable enable
 using System.Collections.Generic;
 using Google.Protobuf.Collections;
 
@@ -24,13 +25,38 @@ namespace Google.Protobuf
     /// multiple different wire types.
     ///
     /// </summary>
-    internal sealed class UnknownField
+    public sealed class UnknownField
     {
-        private List<ulong> varintList;
-        private List<uint> fixed32List;
-        private List<ulong> fixed64List;
-        private List<ByteString> lengthDelimitedList;
-        private List<UnknownFieldSet> groupList;
+        private List<ulong>? varintList;
+        private List<uint>? fixed32List;
+        private List<ulong>? fixed64List;
+        private List<ByteString>? lengthDelimitedList;
+        private List<UnknownFieldSet>? groupList;
+
+        /// <summary>
+        /// List of varint values
+        /// </summary>
+        public IReadOnlyList<ulong>? VarIntList => varintList?.AsReadOnly();
+
+        /// <summary>
+        /// List of Fixed32 values
+        /// </summary>
+        public IReadOnlyList<uint>? Fixed32List => fixed32List?.AsReadOnly();
+
+        /// <summary>
+        /// List of Fixed64 values
+        /// </summary>
+        public IReadOnlyList<ulong>? Fixed64List => fixed64List?.AsReadOnly();
+
+        /// <summary>
+        /// List of Length Delimited List values
+        /// </summary>
+        public IReadOnlyList<ByteString>? LengthDelimitedList => lengthDelimitedList?.AsReadOnly();
+
+        /// <summary>
+        /// List of Group values
+        /// </summary>
+        public IReadOnlyList<UnknownFieldSet>? GroupList => groupList?.AsReadOnly();
 
         /// <summary>
         /// Creates a new UnknownField.
@@ -42,7 +68,7 @@ namespace Google.Protobuf
         /// <summary>
         /// Checks if two unknown field are equal.
         /// </summary>
-        public override bool Equals(object other)
+        public override bool Equals(object? other)
         {
             if (ReferenceEquals(this, other))
             {
@@ -62,6 +88,7 @@ namespace Google.Protobuf
         public override int GetHashCode()
         {
             int hash = 43;
+            // ReSharper disable NonReadonlyMemberInGetHashCode
             hash = hash * 47 + Lists.GetHashCode(varintList);
             hash = hash * 47 + Lists.GetHashCode(fixed32List);
             hash = hash * 47 + Lists.GetHashCode(fixed64List);
@@ -125,7 +152,7 @@ namespace Google.Protobuf
         /// Computes the number of bytes required to encode this field, including field
         /// number.
         /// </summary>
-        internal int GetSerializedSize(int fieldNumber)
+        public int GetSerializedSize(int fieldNumber)
         {
             int result = 0;
             if (varintList != null)
@@ -170,7 +197,7 @@ namespace Google.Protobuf
         /// of values, <paramref name="other"/>'s values are append to the ones in this
         /// field.
         /// </summary>
-        internal UnknownField MergeFrom(UnknownField other)
+        public UnknownField MergeFrom(UnknownField other)
         {
             varintList = AddAll(varintList, other.varintList);
             fixed32List = AddAll(fixed32List, other.fixed32List);
@@ -187,7 +214,7 @@ namespace Google.Protobuf
         /// null is returned. Otherwise, either a new list is created (if <paramref name="current" />
         /// is null) or the elements of <paramref name="extras"/> are added to <paramref name="current" />.
         /// </summary>
-        private static List<T> AddAll<T>(List<T> current, IList<T> extras)
+        private static List<T>? AddAll<T>(List<T>? current, IList<T>? extras)
         {
             if (extras == null || extras.Count == 0)
             {
@@ -207,7 +234,7 @@ namespace Google.Protobuf
         /// <summary>
         /// Adds a varint value.
         /// </summary>
-        internal UnknownField AddVarint(ulong value)
+        public UnknownField AddVarint(ulong value)
         {
             varintList = Add(varintList, value);
             return this;
@@ -216,7 +243,7 @@ namespace Google.Protobuf
         /// <summary>
         /// Adds a fixed32 value.
         /// </summary>
-        internal UnknownField AddFixed32(uint value)
+        public UnknownField AddFixed32(uint value)
         {
             fixed32List = Add(fixed32List, value);
             return this;
@@ -225,7 +252,7 @@ namespace Google.Protobuf
         /// <summary>
         /// Adds a fixed64 value.
         /// </summary>
-        internal UnknownField AddFixed64(ulong value)
+        public UnknownField AddFixed64(ulong value)
         {
             fixed64List = Add(fixed64List, value);
             return this;
@@ -234,13 +261,13 @@ namespace Google.Protobuf
         /// <summary>
         /// Adds a length-delimited value.
         /// </summary>
-        internal UnknownField AddLengthDelimited(ByteString value)
+        public UnknownField AddLengthDelimited(ByteString value)
         {
             lengthDelimitedList = Add(lengthDelimitedList, value);
             return this;
         }
 
-        internal UnknownField AddGroup(UnknownFieldSet value)
+        public UnknownField AddGroup(UnknownFieldSet value)
         {
             groupList = Add(groupList, value);
             return this;
@@ -251,7 +278,7 @@ namespace Google.Protobuf
         /// a new list if <paramref name="list"/> is null. The list is returned - either
         /// the original reference or the new list.
         /// </summary>
-        private static List<T> Add<T>(List<T> list, T value)
+        private static List<T> Add<T>(List<T>? list, T value)
         {
             if (list == null)
             {
