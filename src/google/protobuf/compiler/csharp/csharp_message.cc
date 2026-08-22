@@ -101,9 +101,6 @@ void MessageGenerator::Generate(io::Printer* printer) {
   AddDeprecatedFlag(printer);
   AddSerializableAttribute(printer);
 
-  printer->Print(
-      "[global::System.Diagnostics.DebuggerDisplayAttribute(\"{ToString(),nq}"
-      "\")]\n");
   printer->Print(vars, "$access_level$ sealed partial class $class_name$ : ");
 
   if (has_extension_ranges_) {
@@ -111,9 +108,7 @@ void MessageGenerator::Generate(io::Printer* printer) {
   } else {
     printer->Print(vars, "pb::IMessage<$class_name$>\n");
   }
-  printer->Print("#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE\n");
   printer->Print("    , pb::IBufferMessage\n");
-  printer->Print("#endif\n");
   printer->Print("{\n");
   printer->Indent();
 
@@ -174,12 +169,16 @@ void MessageGenerator::Generate(io::Printer* printer) {
   }
 
   WriteGeneratedCodeAttributes(printer);
+  printer->Print(vars, "[global::System.Diagnostics.DebuggerHiddenAttribute]\n");
+  printer->Print(vars, "[global::System.Diagnostics.DebuggerBrowsableAttribute(global::System.Diagnostics.DebuggerBrowsableState.Never)]\n");
   printer->Print(vars,
                  "public static pbr::MessageDescriptor Descriptor {\n"
                  "  get { return $descriptor_accessor$; }\n"
                  "}\n"
                  "\n");
   WriteGeneratedCodeAttributes(printer);
+  printer->Print(vars, "[global::System.Diagnostics.DebuggerHiddenAttribute]\n");
+  printer->Print(vars, "[global::System.Diagnostics.DebuggerBrowsableAttribute(global::System.Diagnostics.DebuggerBrowsableState.Never)]\n");
   printer->Print(vars,
                  "pbr::MessageDescriptor pb::IMessage.Descriptor {\n"
                  "  get { return Descriptor; }\n"
@@ -497,30 +496,17 @@ void MessageGenerator::GenerateFrameworkMethods(io::Printer* printer) {
       "return hash;\n");
   printer->Outdent();
   printer->Print("}\n\n");
-
-  WriteGeneratedCodeAttributes(printer);
-  printer->Print(
-      "public override string ToString() {\n"
-      "  return pb::JsonFormatter.ToDiagnosticString(this);\n"
-      "}\n\n");
 }
 
 void MessageGenerator::GenerateMessageSerializationMethods(
     io::Printer* printer) {
   WriteGeneratedCodeAttributes(printer);
   printer->Print("public void WriteTo(pb::CodedOutputStream output) {\n");
-  printer->Print("#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE\n");
   printer->Indent();
   printer->Print("output.WriteRawMessage(this);\n");
   printer->Outdent();
-  printer->Print("#else\n");
-  printer->Indent();
-  GenerateWriteToBody(printer, false);
-  printer->Outdent();
-  printer->Print("#endif\n");
   printer->Print("}\n\n");
 
-  printer->Print("#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE\n");
   WriteGeneratedCodeAttributes(printer);
   printer->Print(
       "void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) "
@@ -529,7 +515,6 @@ void MessageGenerator::GenerateMessageSerializationMethods(
   GenerateWriteToBody(printer, true);
   printer->Outdent();
   printer->Print("}\n");
-  printer->Print("#endif\n\n");
 
   WriteGeneratedCodeAttributes(printer);
   printer->Print("public int CalculateSize() {\n");
@@ -650,18 +635,11 @@ void MessageGenerator::GenerateMergingMethods(io::Printer* printer) {
 
   WriteGeneratedCodeAttributes(printer);
   printer->Print("public void MergeFrom(pb::CodedInputStream input) {\n");
-  printer->Print("#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE\n");
   printer->Indent();
   printer->Print("input.ReadRawMessage(this);\n");
   printer->Outdent();
-  printer->Print("#else\n");
-  printer->Indent();
-  GenerateMainParseLoop(printer, false);
-  printer->Outdent();
-  printer->Print("#endif\n");
   printer->Print("}\n\n");
 
-  printer->Print("#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE\n");
   WriteGeneratedCodeAttributes(printer);
   printer->Print(
       "void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) "
@@ -670,7 +648,6 @@ void MessageGenerator::GenerateMergingMethods(io::Printer* printer) {
   GenerateMainParseLoop(printer, true);
   printer->Outdent();
   printer->Print("}\n");  // method
-  printer->Print("#endif\n\n");
 }
 
 void MessageGenerator::GenerateMainParseLoop(io::Printer* printer,
