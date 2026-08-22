@@ -126,6 +126,9 @@ void MessageGenerator::Generate(io::Printer* printer) {
   printer->Print(
       vars, "private pb::UnknownFieldSet$nrt_annotation$ _unknownFields;\n");
 
+  printer->Print(
+      vars, "public pb::UnknownFieldSet$nrt_annotation$ UnknownFields => _unknownFields;\n");
+
   if (has_extension_ranges_) {
     if (IsDescriptorProto(descriptor_->file())) {
       printer->Print(vars,
